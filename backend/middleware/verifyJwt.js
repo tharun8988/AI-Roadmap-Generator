@@ -10,7 +10,7 @@ const verifyJwt = (req, res, next) => {
         process.env.ACCESS_TOKEN,
         (err, decoded) => {
             if(err) return res.sendStatus(403);
-            req.mail = decoded.UserInfo.mail;
+            req.UserInfo = decoded.UserInfo;
             next();
         }
     )

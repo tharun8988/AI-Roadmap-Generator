@@ -14,11 +14,12 @@ const handleLogin = async (req, res) => {
         const accessToken = jwt.sign(
         {
             "UserInfo": {
+                "id": foundUser._id,
                 "mail": foundUser.mail
             }
         },
         process.env.ACCESS_TOKEN,
-        {expiresIn: '120s'}
+        {expiresIn: '720s'}
     );
 
     const refreshToken = jwt.sign(
