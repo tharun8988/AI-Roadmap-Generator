@@ -15,6 +15,7 @@ const projectRoutes = require("./routes/projectRoutes");
 const mileStoneRoutes = require('./routes/milestoneRoutes');
 const taskRoutes = require("./routes/taskRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 
 const PORT = process.env.PORT || 3500;
 
@@ -48,6 +49,7 @@ app.use('/projects', projectRoutes);
 app.use('/milestones', mileStoneRoutes)
 app.use("/", taskRoutes);
 app.use("/ai", aiRoutes);
+app.use("/analytics", analyticsRoutes);
 
 mongoose.connection.once('open', () => {
     console.log('Connected to MongoDB');
