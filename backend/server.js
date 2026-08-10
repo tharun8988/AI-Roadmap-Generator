@@ -14,10 +14,10 @@ const connectDB = require('./config/db');
 const projectRoutes = require("./routes/projectRoutes");
 const mileStoneRoutes = require('./routes/milestoneRoutes');
 const taskRoutes = require("./routes/taskRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const PORT = process.env.PORT || 3500;
-console.log(1);
-//connect to mongodb
+
 connectDB();
 
 app.use(credentials);
@@ -47,11 +47,10 @@ app.use(verifyJwt);
 app.use('/projects', projectRoutes);
 app.use('/milestones', mileStoneRoutes)
 app.use("/", taskRoutes);
+app.use("/ai", aiRoutes);
 
 mongoose.connection.once('open', () => {
     console.log('Connected to MongoDB');
     app.listen(PORT, () => console.log(`Server running on the port ${PORT}`));
 });
-
-console.log(app);
 
