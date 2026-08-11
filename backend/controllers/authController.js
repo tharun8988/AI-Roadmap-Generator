@@ -21,7 +21,7 @@ const handleLogin = async (req, res) => {
             }
         },
         process.env.ACCESS_TOKEN,
-        {expiresIn: '120s'}
+        {expiresIn: '720s'}
     );
 
     const refreshToken = jwt.sign(

@@ -18,12 +18,10 @@ const verifyJwt = (req, res, next) => {
             if (err) {
                 return res.sendStatus(403);
             }
+
             console.log("decoded user info:", decoded.UserInfo);
 
-            // Keep this for Project CRUD
             req.mail = decoded.UserInfo.mail;
-
-            // Add this for Invitation module
             req.UserInfo = decoded.UserInfo;
 
             next();

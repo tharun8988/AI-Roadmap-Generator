@@ -12,10 +12,11 @@ const credentials = require('./middleware/credentials');
 const verifyJwt = require('./middleware/verifyJwt');
 const connectDB = require('./config/db');
 const projectRoutes = require("./routes/projectRoutes");
-const invitationRoutes = require("./routes/invitationRoutes");
+const mileStoneRoutes = require('./routes/milestoneRoutes');
+const taskRoutes = require("./routes/taskRoutes");
 
 const PORT = process.env.PORT || 3500;
-
+console.log(1);
 //connect to mongodb
 connectDB();
 
@@ -29,6 +30,12 @@ app.use(express.json());
 
 app.use(cookieParser());
 
+app.use((req, res, next) => {
+    console.log("Incoming Request:");
+    console.log(req.method, req.url);
+    next();
+});
+
 app.use('/', require('./routes/root'));
 app.use('/register', require('./routes/register'));
 app.use('/auth', require('./routes/auth'));
@@ -38,6 +45,10 @@ app.use('/projects', projectRoutes);
 app.use('/invitations', invitationRoutes);
 
 app.use(verifyJwt);
+
+app.use('/projects', projectRoutes);
+app.use('/milestones', mileStoneRoutes)
+app.use("/", taskRoutes);
 
 mongoose.connection.once('open', () => {
     console.log('Connected to MongoDB');
