@@ -12,6 +12,7 @@ const credentials = require('./middleware/credentials');
 const verifyJwt = require('./middleware/verifyJwt');
 const connectDB = require('./config/db');
 const projectRoutes = require("./routes/projectRoutes");
+const invitationRoutes = require("./routes/invitationRoutes");
 
 const PORT = process.env.PORT || 3500;
 
@@ -34,6 +35,7 @@ app.use('/auth', require('./routes/auth'));
 app.use('/refresh', require('./routes/refresh'));
 app.use('/logout', require('./routes/logout'));
 app.use('/projects', projectRoutes);
+app.use('/invitations', invitationRoutes);
 
 app.use(verifyJwt);
 

@@ -1,4 +1,4 @@
-const Project = require("../models/Project");
+const Project = require("../models/project");
 
 // MODIFIED: Import User model
 const User = require("../models/user");
