@@ -45,4 +45,4 @@ const milestoneSchema = new mongoose.Schema(
         {unique: true}
     )
 
-module.exports = mongoose.model("Milestone", milestoneSchema);
+module.exports = mongoose.models.Milestone || mongoose.model("Milestone", milestoneSchema);
