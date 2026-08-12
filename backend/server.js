@@ -14,6 +14,7 @@ const connectDB = require('./config/db');
 const projectRoutes = require("./routes/projectRoutes");
 const mileStoneRoutes = require('./routes/milestoneRoutes');
 const taskRoutes = require("./routes/taskRoutes");
+const invitationRoutes = require("./routes/invitationRoutes");
 
 const PORT = process.env.PORT || 3500;
 console.log(1);
