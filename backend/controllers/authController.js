@@ -34,11 +34,38 @@ const handleLogin = async (req, res) => {
     const result = await foundUser.save();
     console.log(result);
 
+    res.cookie("accessToken", accessToken, {httpOnly: true, secure: false, sameSite: 'Lax', maxAge: 12 * 60 * 1000 });
+
     res.cookie('jwt', refreshToken, {httpOnly: true, secure: false, sameSite: 'Lax', maxAge: 24 * 60 * 60 * 1000 });
-    res.json({accessToken});
+    res.json({message: 'Login Successful'});
     }else{
         res.sendStatus(401);
     }
 }
+const getCurrentUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.UserInfo.id)
+            .select("-password -refreshToken");
 
-module.exports = {handleLogin};
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            user: {
+                id: user._id,
+                name: user.name,
+                mail: user.mail
+            }
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            message: err.message
+        });
+    }
+};
+
+module.exports = {handleLogin, getCurrentUser};

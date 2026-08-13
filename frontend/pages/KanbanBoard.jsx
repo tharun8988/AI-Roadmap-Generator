@@ -1,10 +1,12 @@
+
 import { useEffect, useState } from "react";
 import {
     DragDropContext,
     Droppable,
     Draggable
 } from "@hello-pangea/dnd";
-import axios from "../utils/api";
+import { useParams } from "react-router-dom";
+import api from "../utils/api";
 
 const columns = {
     "Not Started": {
@@ -18,7 +20,10 @@ const columns = {
     }
 };
 
-function Kanban({ milestoneId }) {
+const KanbanBoard = () => {
+    console.log("KANBAN BOARD LOADED");
+
+    const { milestoneId } = useParams();
 
     const [tasks, setTasks] = useState({
         "Not Started": [],
@@ -36,8 +41,9 @@ function Kanban({ milestoneId }) {
     const fetchTasks = async () => {
         try {
             setLoading(true);
+            setError("");
 
-            const response = await axios.get(
+            const response = await api.get(
                 `/milestones/${milestoneId}/tasks`
             );
 
@@ -49,7 +55,7 @@ function Kanban({ milestoneId }) {
                 "Completed": []
             };
 
-            fetchedTasks.forEach(task => {
+            fetchedTasks.forEach((task) => {
                 if (groupedTasks[task.status]) {
                     groupedTasks[task.status].push(task);
                 }
@@ -69,13 +75,17 @@ function Kanban({ milestoneId }) {
 
     const handleDragEnd = async (result) => {
 
-        const { destination, source, draggableId } = result;
+        const { source, destination, draggableId } = result;
 
-        if (!destination) return;
+        // Dropped outside a column
+        if (!destination) {
+            return;
+        }
 
+        // Same position
         if (
-            destination.droppableId === source.droppableId &&
-            destination.index === source.index
+            source.droppableId === destination.droppableId &&
+            source.index === destination.index
         ) {
             return;
         }
@@ -84,34 +94,49 @@ function Kanban({ milestoneId }) {
         const newStatus = destination.droppableId;
 
         const movedTask = tasks[oldStatus].find(
-            task => task._id === draggableId
+            (task) => task._id === draggableId
         );
 
-        if (!movedTask) return;
+        if (!movedTask) {
+            return;
+        }
 
-        const newTasks = {
-            ...tasks
+        // Create a copy of current state
+        const updatedTasks = {
+            ...tasks,
+            [oldStatus]: [...tasks[oldStatus]],
+            [newStatus]: [...tasks[newStatus]]
         };
 
-        newTasks[oldStatus] = newTasks[oldStatus].filter(
-            task => task._id !== draggableId
-        );
+        // Remove task from old column
+        updatedTasks[oldStatus] = updatedTasks[
+            oldStatus
+        ].filter((task) => task._id !== draggableId);
 
+        // Update status locally
         const updatedTask = {
             ...movedTask,
             status: newStatus
         };
 
-        newTasks[newStatus] = [
-            ...newTasks[newStatus],
+        // Add task to new column
+        updatedTasks[newStatus].splice(
+            destination.index,
+            0,
             updatedTask
-        ];
+        );
 
-        setTasks(newTasks);
+        // Update UI immediately
+        setTasks(updatedTasks);
+
+        // If status did not change, only order changed
+        if (oldStatus === newStatus) {
+            return;
+        }
 
         try {
 
-            await axios.patch(
+            await api.patch(
                 `/tasks/${draggableId}`,
                 {
                     status: newStatus
@@ -120,8 +145,9 @@ function Kanban({ milestoneId }) {
 
         } catch (err) {
 
-            // Restore old state if API fails
-            fetchTasks();
+            // Backend update failed.
+            // Reload tasks to restore correct state.
+            await fetchTasks();
 
             setError(
                 err.response?.data?.message ||
@@ -131,11 +157,23 @@ function Kanban({ milestoneId }) {
     };
 
     if (loading) {
-        return <h2>Loading tasks...</h2>;
+        return (
+            <div>
+                <h2>Loading Kanban Board...</h2>
+            </div>
+        );
     }
 
     if (error) {
-        return <p>{error}</p>;
+        return (
+            <div>
+                <p>{error}</p>
+
+                <button onClick={fetchTasks}>
+                    Try Again
+                </button>
+            </div>
+        );
     }
 
     return (
@@ -143,13 +181,16 @@ function Kanban({ milestoneId }) {
 
             <h1>Kanban Board</h1>
 
-            <DragDropContext onDragEnd={handleDragEnd}>
+            <DragDropContext
+                onDragEnd={handleDragEnd}
+            >
 
                 <div
                     style={{
                         display: "flex",
                         gap: "20px",
-                        padding: "20px"
+                        padding: "20px",
+                        alignItems: "flex-start"
                     }}
                 >
 
@@ -169,7 +210,8 @@ function Kanban({ milestoneId }) {
                                             width: "300px",
                                             minHeight: "400px",
                                             padding: "15px",
-                                            border: "1px solid #ccc"
+                                            border: "1px solid #ccc",
+                                            borderRadius: "8px"
                                         }}
                                     >
 
@@ -182,21 +224,28 @@ function Kanban({ milestoneId }) {
 
                                                 <Draggable
                                                     key={task._id}
-                                                    draggableId={task._id}
+                                                    draggableId={
+                                                        task._id.toString()
+                                                    }
                                                     index={index}
                                                 >
                                                     {(provided) => (
 
                                                         <div
-                                                            ref={provided.innerRef}
+                                                            ref={
+                                                                provided.innerRef
+                                                            }
                                                             {...provided.draggableProps}
                                                             {...provided.dragHandleProps}
                                                             style={{
                                                                 padding: "15px",
                                                                 marginBottom: "10px",
                                                                 border: "1px solid #ddd",
-                                                                background: "white",
-                                                                ...provided.draggableProps.style
+                                                                borderRadius: "6px",
+                                                                backgroundColor: "white",
+                                                                ...provided
+                                                                    .draggableProps
+                                                                    .style
                                                             }}
                                                         >
 
@@ -204,9 +253,13 @@ function Kanban({ milestoneId }) {
                                                                 {task.title}
                                                             </h3>
 
-                                                            <p>
-                                                                {task.description}
-                                                            </p>
+                                                            {task.description && (
+                                                                <p>
+                                                                    {
+                                                                        task.description
+                                                                    }
+                                                                </p>
+                                                            )}
 
                                                         </div>
 
@@ -232,6 +285,6 @@ function Kanban({ milestoneId }) {
 
         </div>
     );
-}
+};
 
-export default Kanban;
+export default KanbanBoard;
