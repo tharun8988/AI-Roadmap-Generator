@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../utils/api";
+import authService from "../services/authService";
 
 const AuthContext = createContext();
 
@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
 
     const checkAuth = async () => {
         try {
-            const response = await api.get("/auth/me");
+            const response = await authService.getCurrentUser();
 
             setUser(response.data.user);
 
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = async () => {
         try {
-            await api.post("/logout");
+            await authService.logout();
         } catch (error) {
             console.log("Logout error:", error);
         } finally {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../utils/api";
-import { useAuth } from "../context/AuthContext";
+import authService from "../services/authService";
 
 const Login = () => {
 
@@ -37,10 +37,7 @@ const Login = () => {
             setLoading(true);
 
             // 1. Login
-            await api.post(
-                "/auth",
-                formData
-            );
+            await authService.login(formData);
 
             console.log("Login successful");
 
